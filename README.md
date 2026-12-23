@@ -5,11 +5,10 @@ A responsive Nana Studio website with editable pricing and a Paystack-hosted che
 ## Run locally
 
 1. Install Node.js 18 or newer.
-2. Copy `.env.example` to `.env` and add a Paystack **test** secret key from your Paystack dashboard.
-3. Keep `SITE_URL=http://localhost:3000` for local testing.
-4. Run `npm start`, then open `http://localhost:3000`.
+2. Set `PAYSTACK_SECRET_KEY` to a Paystack **test** secret key and `SITE_URL` to `http://localhost:3000` in your shell or hosting environment. `.env.example` lists the required variables.
+3. Run `npm start`, then open `http://localhost:3000`.
 
-The app reads environment variables directly. If your shell or hosting platform does not load `.env` files automatically, set `PAYSTACK_SECRET_KEY`, `SITE_URL`, and optionally `PORT` in its environment settings.
+The app reads environment variables directly and does not load `.env` files itself. If your hosting platform supports `.env` files, copy `.env.example` and add your values there; otherwise set `PAYSTACK_SECRET_KEY`, `SITE_URL`, and optionally `PORT` in its environment settings.
 
 ## Change prices
 
