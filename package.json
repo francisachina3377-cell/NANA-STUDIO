@@ -1,0 +1,14 @@
+{
+  "name": "nana-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nana Studio website and secure Paystack checkout",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node --check server.js && node --check public/app.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

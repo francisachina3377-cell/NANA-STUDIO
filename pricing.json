@@ -1,0 +1,86 @@
+{
+  "currency": "GHS",
+  "currencyLabel": "GH₵",
+  "categories": [
+    {
+      "name": "PC Repair & Support",
+      "items": [
+        {
+          "id": "quick-diagnosis",
+          "name": "Quick Diagnosis",
+          "price": 50,
+          "description": "Find out exactly what's wrong with your PC",
+          "duration": "A clear diagnosis"
+        },
+        {
+          "id": "virus-removal",
+          "name": "Virus Removal & Cleanup",
+          "price": 150,
+          "description": "Full malware removal + security check",
+          "duration": "Careful, complete cleanup"
+        },
+        {
+          "id": "os-install",
+          "name": "OS Install & Tune-Up",
+          "price": 250,
+          "description": "Fresh Windows install + performance tuning",
+          "duration": "Ready for a fresh start"
+        }
+      ]
+    },
+    {
+      "name": "Web Development",
+      "items": [
+        {
+          "id": "personal-site",
+          "name": "Personal / Simple Site",
+          "price": 800,
+          "description": "Up to 5 pages, mobile-friendly",
+          "duration": "A polished place to start"
+        },
+        {
+          "id": "business-website",
+          "name": "Business Website",
+          "price": 1500,
+          "description": "Up to 10 pages + contact form + SEO basics",
+          "duration": "Built to grow with you"
+        },
+        {
+          "id": "custom-project",
+          "name": "Custom Project",
+          "price": 3000,
+          "priceSuffix": "+",
+          "description": "E-commerce, bookings, anything custom (we quote first)",
+          "duration": "Quoted before you pay",
+          "quoteOnly": true
+        }
+      ]
+    },
+    {
+      "name": "Graphic Design",
+      "items": [
+        {
+          "id": "logo-design",
+          "name": "Logo Design",
+          "price": 100,
+          "description": "3 concepts, 2 revisions, print + web files",
+          "duration": "A brand mark that feels like you"
+        },
+        {
+          "id": "flyer-poster",
+          "name": "Flyer / Poster",
+          "price": 50,
+          "description": "Print-ready design, 1 revision",
+          "duration": "Ready to print or post"
+        },
+        {
+          "id": "social-media-pack",
+          "name": "Social Media Pack",
+          "price": 400,
+          "description": "10 branded posts for your pages",
+          "duration": "A month of consistent content"
+        }
+      ]
+    }
+  ]
+}
