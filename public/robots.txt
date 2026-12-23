@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nana-studio-production.up.railway.app/sitemap.xml
