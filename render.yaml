@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: nana-studio
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: PAYSTACK_SECRET_KEY
+        sync: false

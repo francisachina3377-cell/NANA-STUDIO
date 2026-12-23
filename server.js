@@ -6,6 +6,7 @@ const { URL } = require("node:url");
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, "public");
 const PORT = Number(process.env.PORT || 3000);
+const SITE_URL = process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL;
 const MAX_BODY_BYTES = 16_384;
 const CONTENT_TYPES = {
   ".css": "text/css; charset=utf-8",
@@ -72,7 +73,7 @@ function isValidEmail(email) {
 
 async function initializePayment(request, response) {
   const secretKey = process.env.PAYSTACK_SECRET_KEY;
-  if (!secretKey || secretKey === "sk_test_replace_me" || !process.env.SITE_URL) {
+  if (!secretKey || secretKey === "sk_test_replace_me" || !SITE_URL) {
     return sendJson(response, 503, { error: "Online payment is not configured yet. Please contact Nana Studio to book." });
   }
 
@@ -109,7 +110,7 @@ async function initializePayment(request, response) {
 
   let callbackUrl;
   try {
-    const siteUrl = new URL(process.env.SITE_URL);
+    const siteUrl = new URL(SITE_URL);
     if (siteUrl.protocol !== "https:" && siteUrl.hostname !== "localhost" && siteUrl.hostname !== "127.0.0.1") {
       return sendJson(response, 500, { error: "The website URL must use HTTPS." });
     }
