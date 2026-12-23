@@ -43,7 +43,6 @@ The included blueprint uses Render's free instance, which may sleep after inacti
 
 ## Before launch
 
-- Replace the sample WhatsApp/phone number and placeholder email in `public/index.html`.
 - Replace the sample testimonials with permissioned, verified client reviews (or remove them).
 - Review the services, prices, turnaround details, and Paystack account settings.
 
