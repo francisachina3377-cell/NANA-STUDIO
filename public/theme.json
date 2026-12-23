@@ -1,0 +1,21 @@
+{
+  "brand": {
+    "name": "NANA",
+    "descriptor": "STUDIO",
+    "mark": "n"
+  },
+  "colors": {
+    "paper": "#f6f5f0",
+    "white": "#fffefa",
+    "ink": "#1b2c27",
+    "accent": "#ed754e",
+    "accentDeep": "#d65e3b",
+    "green": "#203832",
+    "surface": "#eeede6",
+    "serviceLilac": "#e9e6ef",
+    "servicePeach": "#f4e3d8",
+    "serviceSage": "#e2e8de"
+  },
+  "font": "system",
+  "radius": 4
+}

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f5f0">
+    <meta name="description" content="Customize the Nana Studio website colors, typography, and branding with a live preview.">
+    <title>Design editor — Nana Studio</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/studio.css">
+    <script src="/studio.js" defer></script>
+  </head>
+  <body class="studio-page">
+    <header class="studio-header">
+      <a class="brand" href="/" aria-label="Nana Studio home">
+        <span class="brand-mark"><span class="brand-mark-text">n</span><span class="brand-dot">.</span></span>
+        <span><span class="brand-name">NANA</span><span class="brand-light">STUDIO</span></span>
+      </a>
+      <div class="studio-header-right"><span class="editor-status"><i></i> DESIGN WORKSHOP</span><a class="studio-exit" href="/">Back to website <span aria-hidden="true">↗</span></a></div>
+    </header>
+
+    <main class="studio-shell">
+      <section class="studio-intro">
+        <div><div class="eyebrow"><span class="eyebrow-line"></span> YOUR BRAND, YOUR WAY</div><h1>Make it <span class="serif-italic">feel like you.</span></h1><p>Explore a new look for Nana Studio. Your edits appear in the preview as you go.</p></div>
+        <div class="studio-actions"><button id="reset-theme" class="studio-button studio-button-light" type="button">Reset changes</button><button id="download-theme" class="studio-button studio-button-dark" type="button">Download design <span aria-hidden="true">↓</span></button></div>
+      </section>
+
+      <div class="studio-notice" role="note"><span class="notice-symbol">i</span><p><strong>Preview and export, no accidental publishing.</strong> Download your design settings, then replace <code>public/theme.json</code> in your GitHub repository to apply them to the website.</p></div>
+
+      <div class="studio-workspace">
+        <aside class="editor-panel" aria-label="Website design controls">
+          <section class="editor-group">
+            <div class="editor-group-heading"><span>01</span><h2>Studio identity</h2></div>
+            <label for="brand-name">Brand name</label><input id="brand-name" class="editor-text" type="text" maxlength="24" value="NANA">
+            <label for="brand-descriptor">Descriptor</label><input id="brand-descriptor" class="editor-text" type="text" maxlength="24" value="STUDIO">
+            <label for="brand-mark">Logo mark <span class="editor-hint">1–2 characters</span></label><input id="brand-mark" class="editor-text editor-mark-input" type="text" maxlength="2" value="n">
+          </section>
+
+          <section class="editor-group">
+            <div class="editor-group-heading"><span>02</span><h2>Color palette</h2></div>
+            <div class="color-controls">
+              <label class="color-control" for="color-paper"><span>Page background</span><input id="color-paper" type="color" data-color="paper"><code></code></label>
+              <label class="color-control" for="color-ink"><span>Text</span><input id="color-ink" type="color" data-color="ink"><code></code></label>
+              <label class="color-control" for="color-green"><span>Deep brand color</span><input id="color-green" type="color" data-color="green"><code></code></label>
+              <label class="color-control" for="color-accent"><span>Accent</span><input id="color-accent" type="color" data-color="accent"><code></code></label>
+              <label class="color-control" for="color-accent-deep"><span>Accent shade</span><input id="color-accent-deep" type="color" data-color="accentDeep"><code></code></label>
+              <label class="color-control" for="color-surface"><span>Card / section surface</span><input id="color-surface" type="color" data-color="surface"><code></code></label>
+              <label class="color-control" for="color-lilac"><span>PC service card</span><input id="color-lilac" type="color" data-color="serviceLilac"><code></code></label>
+              <label class="color-control" for="color-peach"><span>Web service card</span><input id="color-peach" type="color" data-color="servicePeach"><code></code></label>
+              <label class="color-control" for="color-sage"><span>Design service card</span><input id="color-sage" type="color" data-color="serviceSage"><code></code></label>
+            </div>
+          </section>
+
+          <section class="editor-group">
+            <div class="editor-group-heading"><span>03</span><h2>Type &amp; shape</h2></div>
+            <label for="font-style">Typography style</label>
+            <select id="font-style" class="editor-text">
+              <option value="system">Clean &amp; modern</option>
+              <option value="editorial">Classic &amp; editorial</option>
+              <option value="friendly">Warm &amp; friendly</option>
+            </select>
+            <label for="corner-style">Button &amp; card corners <output id="corner-value">4 px</output></label>
+            <input id="corner-style" class="corner-slider" type="range" min="0" max="22" step="1" value="4">
+          </section>
+          <p id="editor-message" class="editor-message" role="status" aria-live="polite"></p>
+        </aside>
+
+        <section class="preview-panel" aria-label="Live Nana Studio website preview">
+          <div class="preview-toolbar"><div><span class="preview-indicator"></span><strong>LIVE PREVIEW</strong><span class="preview-path">nanastudio.com</span></div><div class="preview-modes"><button class="preview-mode active" type="button" data-size="desktop" aria-pressed="true" aria-label="Desktop preview">▱</button><button class="preview-mode" type="button" data-size="mobile" aria-pressed="false" aria-label="Mobile preview">▯</button></div></div>
+          <div class="preview-stage"><iframe id="site-preview" title="Live Nana Studio website preview" src="/?preview=1"></iframe></div>
+          <p class="preview-caption">Changes are only a preview until you publish the downloaded settings.</p>
+        </section>
+      </div>
+      <footer class="studio-footer"><span>NANA STUDIO DESIGN WORKSHOP</span><a href="/">Return to website ↑</a></footer>
+    </main>
+  </body>
+</html>

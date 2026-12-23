@@ -8,6 +8,73 @@ const paymentResult = document.querySelector("#payment-result");
 
 let pricingData;
 let serviceById = new Map();
+const previewMode = new URLSearchParams(window.location.search).has("preview");
+const themeFonts = {
+  system: { body: "Arial, sans-serif", heading: "Arial, sans-serif" },
+  editorial: { body: "Georgia, serif", heading: "Georgia, serif" },
+  friendly: { body: "'Trebuchet MS', Arial, sans-serif", heading: "'Trebuchet MS', Arial, sans-serif" }
+};
+
+function applyTheme(theme) {
+  if (!theme || typeof theme !== "object") return;
+  const colors = theme.colors || {};
+  const colorVariables = {
+    paper: "--paper",
+    white: "--white",
+    ink: "--ink",
+    accent: "--orange",
+    accentDeep: "--orange-deep",
+    green: "--green",
+    serviceLilac: "--service-lilac",
+    servicePeach: "--service-peach",
+    serviceSage: "--service-sage",
+    surface: "--surface"
+  };
+  for (const [key, variable] of Object.entries(colorVariables)) {
+    if (/^#[0-9a-f]{6}$/i.test(colors[key] || "")) {
+      document.documentElement.style.setProperty(variable, colors[key]);
+    }
+  }
+  const font = themeFonts[theme.font];
+  if (font) {
+    document.documentElement.style.setProperty("--font-body", font.body);
+    document.documentElement.style.setProperty("--font-heading", font.heading);
+  }
+  if (Number.isFinite(theme.radius)) {
+    document.documentElement.style.setProperty("--corner-radius", `${Math.min(22, Math.max(0, theme.radius))}px`);
+  }
+  if (typeof theme.brand?.name === "string" && theme.brand.name.trim()) {
+    const name = theme.brand.name.trim().slice(0, 24);
+    document.querySelectorAll(".brand-name").forEach((node) => { node.textContent = name; });
+    document.title = `${name} ${theme.brand.descriptor || "Studio"} — Creative studio`;
+  }
+  if (typeof theme.brand?.descriptor === "string" && theme.brand.descriptor.trim()) {
+    document.querySelectorAll(".brand-light").forEach((node) => { node.textContent = theme.brand.descriptor.trim().slice(0, 24); });
+  }
+  if (typeof theme.brand?.mark === "string" && theme.brand.mark.trim()) {
+    const mark = theme.brand.mark.trim().slice(0, 2);
+    document.querySelectorAll(".brand-mark-text").forEach((node) => { node.textContent = mark; });
+    document.querySelectorAll(".art-logo").forEach((node) => { node.textContent = `${mark}.`; });
+  }
+}
+
+async function loadTheme() {
+  if (previewMode) return;
+  try {
+    const response = await fetch("/theme.json", { headers: { Accept: "application/json" } });
+    if (!response.ok) throw new Error("The design theme could not be loaded.");
+    applyTheme(await response.json());
+  } catch {
+    if (!previewMode) return;
+  }
+}
+
+if (previewMode) {
+  window.addEventListener("message", (event) => {
+    if (event.origin !== window.location.origin || event.source !== window.parent || event.data?.type !== "nana-studio-theme-preview") return;
+    applyTheme(event.data.theme);
+  });
+}
 
 const formatPrice = (price, suffix = "") => {
   const formatted = new Intl.NumberFormat("en-GH", { maximumFractionDigits: 0 }).format(price);
@@ -213,4 +280,5 @@ async function loadPricing() {
 }
 
 loadPricing();
+loadTheme();
 checkPaymentReturn();

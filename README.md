@@ -14,6 +14,10 @@ The app reads environment variables directly and does not load `.env` files itse
 
 Edit `pricing.json`. Prices are whole Ghana Cedis; the checkout converts them to pesewas on the server. Keep each service `id` unique. Set `"quoteOnly": true` for services that should be quoted before payment, such as the custom project. The server uses this file as the source of truth, so changing a displayed price also changes the amount sent to Paystack.
 
+## Edit the design
+
+Open `/studio.html` on your deployed site to preview changes to the brand colors, typography, logo text, and corner style. Download the generated `theme.json`, replace `public/theme.json` in the repository with it, then publish the updated site. The editor only previews and downloads settings; it does not write to the repository or publish changes automatically.
+
 ## Set up Paystack
 
 - Add your Paystack secret key as the server environment variable `PAYSTACK_SECRET_KEY`. Never add a secret key to `public/` or commit a real key.
