@@ -34,6 +34,13 @@ Open `/studio.html` on your deployed site to preview changes to the brand colors
 
 The included blueprint uses Render's free instance, which may sleep after inactivity and take a short time to wake up.
 
+## Deploy on Railway
+
+1. In Railway, create a project and choose **Deploy from GitHub repo**, then select `NANA-STUDIO`.
+2. After the first deployment, generate a public domain for the service.
+3. In the service's **Variables**, set `PAYSTACK_SECRET_KEY` to a newly rotated Paystack secret key and set `SITE_URL` to the service's public `https://` URL.
+4. Save the variables and redeploy. Keep secret keys only in Railway's variables, never in the repository.
+
 ## Before launch
 
 - Replace the sample WhatsApp/phone number and placeholder email in `public/index.html`.
