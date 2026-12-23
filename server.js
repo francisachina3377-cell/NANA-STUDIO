@@ -136,7 +136,9 @@ async function initializePayment(request, response) {
           service_name: service.name,
           customer_name: name,
           customer_phone: phone,
-          customer_message: details
+          customer_message: details,
+          checkout_amount: service.price * 100,
+          checkout_currency: pricing.currency
         }
       }),
       signal: AbortSignal.timeout(10_000)
@@ -176,17 +178,10 @@ async function verifyPayment(request, response, reference) {
     return sendJson(response, 502, { error: result?.message || "Payment could not be verified. Please contact Nana Studio." });
   }
   const payment = result.data;
-  let service;
-  let currency;
-  try {
-    const pricing = await getPricing();
-    service = findService(pricing, payment.metadata?.service_id);
-    currency = pricing.currency;
-  } catch {
-    return sendJson(response, 500, { error: "Pricing could not be loaded to confirm this payment." });
-  }
-  const amountMatches = service && !service.quoteOnly && payment.amount === service.price * 100;
-  const currencyMatches = payment.currency === currency;
+  const amountMatches = Number.isSafeInteger(payment.metadata?.checkout_amount)
+    && payment.amount === payment.metadata.checkout_amount;
+  const currencyMatches = payment.currency === payment.metadata?.checkout_currency
+    && payment.currency === "GHS";
   return sendJson(response, 200, {
     paid: payment.status === "success" && amountMatches && currencyMatches,
     status: amountMatches && currencyMatches ? payment.status : "amount_mismatch",
