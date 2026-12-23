@@ -67,7 +67,7 @@ function findService(pricing, serviceId) {
 }
 
 function isValidEmail(email) {
-  return typeof email === "string" && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email);
+  return typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 async function initializePayment(request, response) {
