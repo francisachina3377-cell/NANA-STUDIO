@@ -101,6 +101,8 @@ h1, h2, h3, p { margin-top: 0; }
 .icon-repair span { font-size: 22px; }
 .icon-web span { transform: rotate(45deg); }
 .icon-design span { color: var(--orange-deep); }
+.service-image { display: block; width: 100%; aspect-ratio: 1.6; margin: 18px 0 16px; border-radius: 10px; object-fit: cover; }
+.service-card-with-image h3 { margin-top: 0; }
 .service-card h3 { margin: 44px 0 13px; font: 600 23px/1.14 var(--display); letter-spacing: -.045em; }
 .service-card p { color: #647169; font-size: 11px; line-height: 1.8; margin-bottom: 22px; }
 .card-link { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 12px; border-top: 1px solid #80908752; font-size: 10px; font-weight: 700; }
