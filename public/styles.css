@@ -333,3 +333,13 @@ h1, h2, h3, p { margin-top: 0; }
 .local-prices li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .local-prices small { display: block; color: var(--muted); }
 .local-prices strong { white-space: nowrap; }
+
+.tech-band { background: var(--green); color: #f7f5ed; }
+.tech-band-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 28px; padding-top: 58px; padding-bottom: 58px; }
+.tech-band h2 { margin: 0 0 14px; font: 600 clamp(36px, 5vw, 58px)/1.05 var(--display); letter-spacing: -.05em; }
+.tech-band .serif-italic { color: var(--orange); }
+.tech-band p { max-width: 460px; margin: 0; font-size: 14px; line-height: 1.8; color: #cbd5cd; }
+.tech-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.tech-link { font-size: 12px; font-weight: 700; border-bottom: 1px solid #ffffff55; padding-bottom: 3px; }
+.service-photo { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; margin-top: 34px; border-radius: calc(var(--corner-radius) * .6); }
+.service-card .service-photo + h3 { margin-top: 24px; }
