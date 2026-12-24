@@ -46,7 +46,7 @@ function applyTheme(theme) {
   if (typeof theme.brand?.name === "string" && theme.brand.name.trim()) {
     const name = theme.brand.name.trim().slice(0, 24);
     document.querySelectorAll(".brand-name").forEach((node) => { node.textContent = name; });
-    document.title = `${name} ${theme.brand.descriptor || "Studio"} — Creative studio`;
+    if (name.toLowerCase() !== "nana") document.title = `${name} ${theme.brand.descriptor || "Studio"} — Creative studio`;
   }
   if (typeof theme.brand?.descriptor === "string" && theme.brand.descriptor.trim()) {
     document.querySelectorAll(".brand-light").forEach((node) => { node.textContent = theme.brand.descriptor.trim().slice(0, 24); });
