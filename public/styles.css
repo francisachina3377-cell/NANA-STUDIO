@@ -102,7 +102,7 @@ h1, h2, h3, p { margin-top: 0; }
 .icon-web span { transform: rotate(45deg); }
 .icon-design span { color: var(--orange-deep); }
 .service-image { display: block; width: 100%; aspect-ratio: 1.6; margin: 18px 0 16px; border-radius: 10px; object-fit: cover; }
-.service-image-web { aspect-ratio: .9; object-fit: contain; background: #fff; }
+.service-image-web, .service-image-portrait { aspect-ratio: .9; object-fit: contain; background: #fff; }
 .service-card-with-image h3 { margin-top: 0; }
 .service-card h3 { margin: 44px 0 13px; font: 600 23px/1.14 var(--display); letter-spacing: -.045em; }
 .service-card p { color: #647169; font-size: 11px; line-height: 1.8; margin-bottom: 22px; }
