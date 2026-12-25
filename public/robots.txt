@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /admin/handbook
 
 Sitemap: https://nana-studio-production.up.railway.app/sitemap.xml

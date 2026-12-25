@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "check": "node --check server.js && node --check public/app.js && node --check public/studio.js"
+    "check": "node --check server.js && node --check public/app.js && node --check public/studio.js && node --check public/handbook.js",
+    "build": "npm run check"
   },
   "engines": {
     "node": ">=18"

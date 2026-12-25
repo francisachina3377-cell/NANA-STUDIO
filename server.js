@@ -2,12 +2,14 @@ const http = require("node:http");
 const { readFile } = require("node:fs/promises");
 const path = require("node:path");
 const { URL } = require("node:url");
+const { timingSafeEqual } = require("node:crypto");
 
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, "public");
 const PORT = Number(process.env.PORT || 3000);
 const SITE_URL = process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL;
 const MAX_BODY_BYTES = 16_384;
+const HANDBOOK_HTML_PATH = path.join(ROOT, "handbook.html");
 const CONTENT_TYPES = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
@@ -224,8 +226,55 @@ async function serveStatic(request, response, pathname) {
   }
 }
 
+function sendNormal404(request, response) {
+  response.writeHead(404, {
+    "Content-Type": "text/html; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Robots-Tag": "noindex, nofollow",
+    "X-Content-Type-Options": "nosniff"
+  });
+  if (request.method === "HEAD") return response.end();
+  response.end("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex,nofollow\"><title>404 — Not Found</title></head><body><main><h1>404 — Not Found</h1></main></body></html>");
+}
+
+function sendHandbookNotFound(request, response) {
+  return sendNormal404(request, response);
+}
+
+function hasExactAdminKey(requestUrl) {
+  const adminKey = process.env.ADMIN_KEY;
+  const suppliedKey = requestUrl.searchParams.get("key");
+  if (typeof adminKey !== "string" || adminKey.length < 32 || typeof suppliedKey !== "string" || suppliedKey.length !== adminKey.length) {
+    return false;
+  }
+  return timingSafeEqual(Buffer.from(suppliedKey, "utf8"), Buffer.from(adminKey, "utf8"));
+}
+
+async function serveHandbook(request, response) {
+  try {
+    const contents = await readFile(HANDBOOK_HTML_PATH);
+    response.writeHead(200, {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Robots-Tag": "noindex, nofollow",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "no-referrer"
+    });
+    if (request.method === "HEAD") return response.end();
+    response.end(contents);
+  } catch {
+    return sendNormal404(request, response);
+  }
+}
+
 const server = http.createServer(async (request, response) => {
   const requestUrl = new URL(request.url, `http://${request.headers.host || "localhost"}`);
+  if (requestUrl.pathname.startsWith("/admin")) {
+    if ((request.method === "GET" || request.method === "HEAD") && requestUrl.pathname === "/admin/handbook" && hasExactAdminKey(requestUrl)) {
+      return serveHandbook(request, response);
+    }
+    return sendHandbookNotFound(request, response);
+  }
   if (request.method === "GET" && requestUrl.pathname === "/pricing.json") {
     try {
       return sendJson(response, 200, await getPricing());

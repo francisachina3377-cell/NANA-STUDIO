@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="theme-color" content="#0d0d0b">
+    <title>Nana Studio Elite Malware Handbook v1.0</title>
+    <link rel="stylesheet" href="/handbook.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to handbook content</a>
+    <header class="topbar">
+      <a class="back-link" href="/">← Back to site</a>
+      <div class="status-pill"><span class="status-dot"></span><span>v1.0 · December 2026</span></div>
+    </header>
+
+    <aside class="sidebar" aria-label="Handbook table of contents">
+      <details open>
+        <summary>Table of contents <span aria-hidden="true">≡</span></summary>
+        <nav id="toc">
+          <a href="#s01">01 — Operation model</a>
+          <a href="#s02">02 — Family recognition</a>
+          <a href="#s03">03 — Lab setup</a>
+          <a href="#s04">04 — Live triage</a>
+          <a href="#s05">05 — Static analysis</a>
+          <a href="#s06">06 — Dynamic analysis</a>
+          <a href="#s07">07 — Memory forensics</a>
+          <a href="#s08">08 — Evasion detection</a>
+          <a href="#s09">09 — Removal procedure</a>
+          <a href="#s10">10 — Wipe & reinstall</a>
+          <a href="#s11">11 — Symptom quick table</a>
+          <a href="#s12">12 — Report & shop rules</a>
+        </nav>
+      </details>
+    </aside>
+
+    <main id="main-content" class="handbook-main">
+      <div class="internal-banner">INTERNAL USE ONLY — do not share this link.</div>
+      <header class="handbook-header">
+        <div class="phase-label">TECHNICIAN KNOWLEDGE BASE</div>
+        <h1>Nana Studio Elite Malware Handbook</h1>
+        <p class="subtitle">Internal technician SOP · Virus Removal &amp; Cleanup (GH₵200 service)</p>
+        <div class="header-badge">INTERNAL USE ONLY · NOT FOR PUBLIC VISITORS · Do not share this link</div>
+      </header>
+
+      <div class="search-wrap">
+        <label for="handbook-search">Search handbook</label>
+        <div class="search-row">
+          <input id="handbook-search" type="search" placeholder="Search recon, persistence, network, memory…" autocomplete="off">
+          <button id="clear-search" type="button" hidden>Clear</button>
+        </div>
+      </div>
+      <p id="search-empty" class="search-empty" role="status" hidden>No results found.</p>
+
+      <section id="s01" class="handbook-section" data-section="01 Malware Operation Model">
+        <div class="phase-label">01 — RECON</div>
+        <h2>Malware Operation Model</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Stage</th><th>What attacker does</th><th>Where you catch it</th></tr></thead>
+          <tbody>
+            <tr><td>Delivery</td><td>Phishing attachment, cracked software, fake updates, USB worm, malicious links</td><td>Email gateway, Zone.Identifier MOTW stream, downloads</td></tr>
+            <tr><td>Execution</td><td>User runs exe/scr/js/vbs/lnk or macro</td><td>Prefetch, Amcache, Sysmon EID 1, Event ID 4688</td></tr>
+            <tr><td>Persistence</td><td>Run keys, services, scheduled tasks, WMI subscriptions, startup folder</td><td>Autoruns, registry, schtasks</td></tr>
+            <tr><td>Privilege escalation</td><td>UAC bypass, token theft, elevated MSI abuse</td><td>Sysmon EID 10, werfault/sdclt/computerdefaults abuse</td></tr>
+            <tr><td>Defense evasion</td><td>LOLBins (mshta, regsvr32, certutil, rundll32, wmic), DLL sideloading, AMSI bypass, Defender exclusion tampering, injection</td><td>Script Block logs, Sysmon EID 7/8, Defender config</td></tr>
+            <tr><td>Command and control</td><td>HTTP(S) beacon, raw TCP, DNS tunneling, Telegram/Discord webhooks</td><td>netstat, DNS cache, Sysmon EID 3, PCAP</td></tr>
+            <tr><td>Payload</td><td>Miner, info-stealer, RAT, ransomware, proxy/spam bot</td><td>Disk artefacts, memory</td></tr>
+          </tbody>
+        </table></div>
+        <p class="callout">Killing payload but missing persistence means re-infection in days.</p>
+      </section>
+
+      <section id="s02" class="handbook-section" data-section="02 Family Recognition">
+        <div class="phase-label">02 — IDENTIFY</div>
+        <h2>Family Recognition</h2>
+        <ul class="clean-list" data-section="02" data-tags="recognition malware rat stealer worm miner ransomware browser">
+          <li><strong>njRAT / Quasar / AsyncRAT remote access trojans</strong> — most common in West Africa; full remote control; hidden by default; often bundled in fake apps and game cheats.</li>
+          <li><strong>RedLine / Lumma / Raccoon-style info-stealers</strong> — harvest browser passwords, cookies, crypto wallets from AppData with no visible symptoms.</li>
+          <li><strong>Shortcut/USB worms</strong> (VBScript/LNK variants like Jenxcus/Njw0rm spawn) — replicate via USB, convert folders to .lnk.</li>
+          <li><strong>Crypto miners</strong> (XMRig variants) — high CPU/GPU, pool URLs in command lines, <code>--donate-level</code> flag.</li>
+          <li><strong>Ransomware</strong> (Phobos, LockBit affiliates, Makop families) — encrypt files, wipe shadows with <code>vssadmin delete shadows</code>, drop ransom notes.</li>
+          <li><strong>Fake tech-support lockscreen scripts</strong> with phone numbers.</li>
+          <li><strong>Adware/PUP and browser hijackers</strong> bundled in installers.</li>
+          <li><strong>Cryptojackers</strong> delivered alongside other malware.</li>
+        </ul>
+      </section>
+
+      <section id="s03" class="handbook-section" data-section="03 Lab Setup">
+        <div class="phase-label">03 — LAB</div>
+        <h2>Lab Setup</h2>
+        <div class="command-block" data-section="03 Lab Setup" data-tags="labs setup text vm"><div class="command-head"><span>TEXT</span><button type="button" class="copy-button">Copy</button></div><pre><code>VirtualBox or VMware Workstation
+ ├─ Win10/11 VM (host-only network, clean snapshot taken before each run)
+ └─ REMnux VM (network simulation with INetSim / FakeNet-NG)
+Tooling: FLARE VM, Procmon, Process Explorer, Autoruns, TCPView, Wireshark, PEStudio,
+Detect It Easy, capa, strings/floss, x64dbg, Ghidra, CyberChef, FTK Imager,
+Volatility 3, winpmem, YARA, Sysmon.</code></pre></div>
+        <p class="callout warning">Host-only networking unless deliberately proxied via INetSim; snapshot before every run; samples are live weapons—never open from synced folders or let reach LAN.</p>
+      </section>
+
+      <section id="s04" class="handbook-section" data-section="04 Live Triage Order">
+        <div class="phase-label">04 — TRIAGE</div>
+        <h2>Live Triage Order</h2>
+        <p>Collect volatile data before changing anything; run cmd as administrator unless stated.</p>
+        <h3 id="s04-1">04.1 Processes</h3>
+        <div class="command-block" data-section="04.1 Processes" data-tags="recon process powershell"><div class="command-head"><span>PowerShell</span><button type="button" class="copy-button">Copy</button></div><pre><code>Get-CimInstance Win32_Process |
+  Select ProcessId,ParentProcessId,Name,ExecutablePath,CommandLine |
+  Format-Table -Wrap</code></pre></div>
+        <div class="command-block" data-section="04.1 Unsigned process audit" data-tags="recon process signature powershell"><div class="command-head"><span>PowerShell</span><button type="button" class="copy-button">Copy</button></div><pre><code>Get-Process | Where {$_.Path} | ForEach-Object {
+  $s = Get-AuthenticodeSignature $_.Path
+  [pscustomobject]@{Name=$_.Name; Path=$_.Path; Signature=$s.Status}
+} | Where Signature -ne 'Valid'</code></pre></div>
+        <p><strong>Red flags:</strong> running from %Temp%, %AppData%, ProgramData, Downloads, $Recycle.Bin; encoded PowerShell (-enc, -nop -w hidden, FromBase64String); chains cmd → powershell → rundll32.</p>
+
+        <h3 id="s04-2">04.2 Persistence sweep</h3>
+        <div class="command-block" data-section="04.2 Persistence sweep" data-tags="persistence recon registry powershell"><div class="command-head"><span>PowerShell</span><button type="button" class="copy-button">Copy</button></div><pre><code>Get-CimInstance Win32_StartupCommand | ft Name,Command,Location
+reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Run
+reg query HKLM\Software\Microsoft\Windows\CurrentVersion\Run
+reg query HKLM\Software\Microsoft\Windows\CurrentVersion\RunOnce
+reg query HKLM\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Run
+reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon"
+reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options" /s
+reg query HKLM\SYSTEM\ControlSet001\Control\Lsa
+reg query HKLM\SYSTEM\CurrentControlSet\Services\bam\State\UserSettings</code></pre></div>
+        <div class="command-block" data-section="04.2 Services" data-tags="persistence recon services powershell"><div class="command-head"><span>PowerShell</span><button type="button" class="copy-button">Copy</button></div><pre><code>Get-CimInstance Win32_Service | Where {$_.PathName -notmatch 'C:\\Windows'} |
+  Select Name,State,StartMode,PathName</code></pre></div>
+        <div class="command-block" data-section="04.2 Scheduled tasks" data-tags="persistence recon tasks powershell"><div class="command-head"><span>PowerShell</span><button type="button" class="copy-button">Copy</button></div><pre><code>Get-ScheduledTask | Where {$_.Actions.Execute -match 'powershell|cmd|wscript|cscript|mshta|regsvr32|rundll32'} |
+  Select TaskName,TaskPath,@{n='Run';e={$_.Actions.Execute+' '+$_.Actions.Arguments}}</code></pre></div>
+        <div class="command-block" data-section="04.2 WMI persistence" data-tags="persistence recon wmi powershell"><div class="command-head"><span>PowerShell</span><button type="button" class="copy-button">Copy</button></div><pre><code>Get-CimInstance -Namespace root\Subscription -Class __EventFilter
+Get-CimInstance -Namespace root\Subscription -Class __EventConsumer
+Get-CimInstance -Namespace root\Subscription -Class __FilterToConsumerBinding</code></pre></div>
+        <div class="command-block" data-section="04.2 Autoruns" data-tags="persistence recon autoruns cmd"><div class="command-head"><span>CMD</span><button type="button" class="copy-button">Copy</button></div><pre><code>autorunsc64.exe -accepteula -a * -h -s -csv &gt; autoruns.csv</code></pre></div>
+        <p>Review unsigned/no-publisher entries first. Check <code>netsh show helper</code> (persistence DLLs), <code>HKLM\SYSTEM\CurrentControlSet\Control\Lsa → Security Packages</code> (fake SSPs), and <code>HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows → AppInit_DLLs</code>.</p>
+
+        <h3 id="s04-3">04.3 Defender state and tampering</h3>
+        <div class="command-block" data-section="04.3 Defender" data-tags="defender security prevention powershell"><div class="command-head"><span>PowerShell</span><button type="button" class="copy-button">Copy</button></div><pre><code>Get-MpComputerStatus
+Get-MpPreference | fl ExclusionPath,ExclusionProcess,ExclusionExtension</code></pre></div>
+        <div class="command-block" data-section="04.3 Defender history" data-tags="defender security detection powershell"><div class="command-head"><span>PowerShell</span><button type="button" class="copy-button">Copy</button></div><pre><code>Get-WinEvent -LogName "Microsoft-Windows-Windows Defender/Operational" -MaxEvents 100 |
+  Where {$_.Id -in 1006,1007,1116,1117,5007} | ft TimeCreated,Id,Message -Wrap</code></pre></div>
+        <p>Malware often adds its own folder to exclusions or disables real-time protection via registry policy at <code>HKLM\SOFTWARE\Policies\Microsoft\Windows Defender</code>. Restore defaults after remediation.</p>
+
+        <h3 id="s04-4">04.4 Network and browser artefacts</h3>
+        <div class="command-block" data-section="04.4 Network" data-tags="network recon browser dns firewall powershell"><div class="command-head"><span>PowerShell</span><button type="button" class="copy-button">Copy</button></div><pre><code>netstat -abno
+Get-NetTCPConnection -State Established | ft LocalPort,RemoteAddress,RemotePort,OwningProcess
+ipconfig /displaydns
+Get-DnsClientServerAddress
+Get-NetFirewallRule | Where {$_.Enabled -eq 'True'} | ft DisplayName,Direction,Action</code></pre></div>
+        <div class="command-block" data-section="04.4 Browser hijack locations" data-tags="browser network hijack registry text"><div class="command-head"><span>TEXT</span><button type="button" class="copy-button">Copy</button></div><pre><code>HKLM\SOFTWARE\Policies\Google\Chrome\ExtensionInstallForcelist
+C:\Program Files\Mozilla Firefox\distribution\policies.json
+C:\Windows\System32\drivers\etc\hosts
+HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings (ProxyEnable / ProxyServer)</code></pre></div>
+
+        <h3 id="s04-5">04.5 Accounts, hidden files, streams</h3>
+        <div class="command-block" data-section="04.5 Accounts and hidden files" data-tags="recon accounts browser files powershell"><div class="command-head"><span>PowerShell</span><button type="button" class="copy-button">Copy</button></div><pre><code>net user
+Get-LocalGroupMember Administrators
+reg query HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList
+cmd /c dir /a:h /s "%AppData%" | findstr /i ".exe .dll .scr .bat"
+Get-ChildItem $env:APPDATA,$env:LOCALAPPDATA,$env:ProgramData,$env:TEMP,$env:PUBLIC -Recurse -Force |
+  Where {$_.Attributes -match 'Hidden|System'} |
+  Select FullName,Length,CreationTime
+Get-Item "$env:USERPROFILE\Downloads\*.exe" | Get-Item -Stream *</code></pre></div>
+        <p>Zone.Identifier streams reveal files downloaded from internet even after being moved; accounts created around infection date (including names ending in $) are suspicious.</p>
+      </section>
+
+      <section id="s05" class="handbook-section" data-section="05 Static Analysis">
+        <div class="phase-label">05 — ANALYSE</div>
+        <h2>Static Analysis</h2>
+        <div class="command-block" data-section="05 Hash" data-tags="static hash recon powershell"><div class="command-head"><span>PowerShell</span><button type="button" class="copy-button">Copy</button></div><pre><code>Get-FileHash sample.exe -Algorithm SHA256</code></pre></div>
+        <p>Lookup on VirusTotal, MalwareBazaar, hybrid-analysis (no hits does not mean clean); PEStudio/DIE for packer, imports, entropy, timestamp anomalies; floss and <code>strings -el</code> for decoded strings; capa to map behaviour to ATT&amp;CK.</p>
+        <p><strong>Suspicious PE traits:</strong> RWX sections, tiny import lists, imports VirtualAllocEx/WriteProcessMemory/CreateRemoteThread/Wininet/WinHttp, strings stratum+tcp://, Telegram bot tokens, Discord webhooks, hardcoded IPs.</p>
+        <p><strong>Script threats</strong> (.js/.vbs/.hta/PowerShell): decode Base64 layers in CyberChef; look for WScript.Shell, ActiveXObject, <code>powershell -enc</code>, and writing to AppData.</p>
+        <div class="command-block" data-section="05 YARA" data-tags="static yara hunt miner powershell"><div class="command-head"><span>YARA</span><button type="button" class="copy-button">Copy</button></div><pre><code>rule Hunt_CryptoMiner
+{
+  strings:
+    $pool = "stratum+tcp://" ascii wide
+    $donate = "--donate-level" ascii
+    $cpu = "xmrig" nocase ascii
+  condition:
+    uint16(0) == 0x5A4D and any of them
+}</code></pre></div>
+      </section>
+
+      <section id="s06" class="handbook-section" data-section="06 Dynamic Analysis">
+        <div class="phase-label">06 — OBSERVE</div>
+        <h2>Dynamic Analysis</h2>
+        <p>Procmon filters: Path contains <code>.exe</code> or Operation <code>RegSetValue/WriteFile</code>, Result <code>SUCCESS</code>; Process Explorer for process tree, loaded DLLs, unsigned modules; TCPView/Wireshark for C2 and DNS; x64dbg breakpoints on <code>CreateProcessW</code>, <code>WinExec</code>, <code>InternetOpenUrlW</code>, <code>WinHttpSendRequest</code>, <code>RegSetValueExW</code>, <code>SetWindowsHookEx</code>.</p>
+        <p>Virtual memory protection changes reveal shellcode; Sysmon EID 8 remote thread creation and EID 10 handle access indicate injection. Sandbox services help for quick execution records but never upload client-sensitive samples.</p>
+      </section>
+
+      <section id="s07" class="handbook-section" data-section="07 Memory Forensics">
+        <div class="phase-label">07 — MEMORY</div>
+        <h2>Memory Forensics</h2>
+        <div class="command-block" data-section="07 Capture" data-tags="memory capture cmd"><div class="command-head"><span>CMD</span><button type="button" class="copy-button">Copy</button></div><pre><code>winpmem_mini_x64.exe mem.raw</code></pre></div>
+        <div class="command-block" data-section="07 Volatility" data-tags="memory volatility3 forensics malfind network"><div class="command-head"><span>Volatility3</span><button type="button" class="copy-button">Copy</button></div><pre><code>vol -f mem.raw windows.info
+vol -f mem.raw windows.pslist
+vol -f mem.raw windows.pstree
+vol -f mem.raw windows.cmdline
+vol -f mem.raw windows.netscan
+vol -f mem.raw windows.malfind
+vol -f mem.raw windows.dlllist --pid &lt;PID&gt;
+vol -f mem.raw windows.hashdump</code></pre></div>
+        <p><code>malfind</code> is the key tool for injected code; <code>dlllist</code> reveals malicious DLLs loaded from user paths; <code>hashdump</code> signals credential theft so advise password resets.</p>
+      </section>
+
+      <section id="s08" class="handbook-section" data-section="08 Evasion Technique Detection">
+        <div class="phase-label">08 — DETECT EVASION</div>
+        <h2>Evasion Technique Detection</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Attack technique</th><th>Detection</th></tr></thead>
+          <tbody>
+            <tr><td>Encoded PowerShell</td><td>Enable Script Block Logging under HKLM\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging (EnableScriptBlockLogging DWORD); read Event ID 4104</td></tr>
+            <tr><td>Scheduled task abuse</td><td>Get-ScheduledTask actions outside Windows directories</td></tr>
+            <tr><td>Registry Run key disguised name pointing to AppData</td><td>Autoruns; enable Sysmon EID 13 monitoring on Run keys</td></tr>
+            <tr><td>DLL sideloading in application folder</td><td>Autoruns DLL entries next to legitimate exe that are unsigned</td></tr>
+            <tr><td>Defender exclusion tampering</td><td>Get-MpPreference; registry Defender policies</td></tr>
+            <tr><td>Ransomware disabling recovery</td><td>vssadmin list shadows; bcdedit /enum {default} shows recoveryenabled No</td></tr>
+            <tr><td>WMI subscription persistence</td><td>root\Subscription queries above; Sysmon EID 20/21</td></tr>
+          </tbody>
+        </table></div>
+        <p>Enable Sysmon permanently for recurring clients using <code>sysmon64.exe -accepteula -i sysmonconfig.xml</code>.</p>
+        <div class="command-block" data-section="08 Sysmon install" data-tags="evasion sysmon persistence prevention cmd"><div class="command-head"><span>CMD</span><button type="button" class="copy-button">Copy</button></div><pre><code>sysmon64.exe -accepteula -i sysmonconfig.xml</code></pre></div>
+        <p>Recommended events: 1, 3, 7, 8, 10, 11, 12, 13, 22. Olaf Hartong or SwiftOnSecurity configs are solid starting points.</p>
+      </section>
+
+      <section id="s09" class="handbook-section" data-section="09 Removal Procedure checklist removal">
+        <div class="phase-label">09 — REMOVE</div>
+        <h2>Removal Procedure</h2>
+        <div class="checklist-tools"><button id="reset-progress" type="button">Reset progress</button><span id="progress-count">0 / 12 complete</span></div>
+        <ol class="checklist">
+          <li><label><input type="checkbox" id="s9-step-01"><span>01</span><b>Isolate from network; boot Safe Mode with Networking or offline rescue media for boot-active threats.</b></label></li>
+          <li><label><input type="checkbox" id="s9-step-02"><span>02</span><b>Repair system image, then files:</b></label>
+            <div class="command-block" data-section="09 DISM" data-tags="removal repair dism cmd"><div class="command-head"><span>CMD</span><button type="button" class="copy-button">Copy</button></div><pre><code>DISM /Online /Cleanup-Image /RestoreHealth</code></pre></div>
+            <div class="command-block" data-section="09 System File Checker" data-tags="removal repair sfc cmd"><div class="command-head"><span>CMD</span><button type="button" class="copy-button">Copy</button></div><pre><code>sfc /scannow</code></pre></div>
+          </li>
+          <li><label><input type="checkbox" id="s9-step-03"><span>03</span><b>Run Windows Defender Offline scan:</b></label><div class="command-block" data-section="09 Defender Offline" data-tags="removal defender scan powershell"><div class="command-head"><span>PowerShell</span><button type="button" class="copy-button">Copy</button></div><pre><code>Start-MpWDOScan</code></pre></div></li>
+          <li><label><input type="checkbox" id="s9-step-04"><span>04</span><b>Run a second-opinion scan from a clean USB offline installer.</b></label></li>
+          <li><label><input type="checkbox" id="s9-step-05"><span>05</span><b>Eradicate every persistence artefact from Section 04.2.</b></label><div class="command-block" data-section="09 Eradication" data-tags="removal persistence taskkill schtasks services registry wmi cmd"><div class="command-head"><span>CMD / PowerShell</span><button type="button" class="copy-button">Copy</button></div><pre><code>taskkill /f /pid &lt;PID&gt;
+schtasks /delete /tn "&lt;path&gt;" /f
+sc stop &lt;svc&gt;
+sc delete &lt;svc&gt;
+Remove-CimInstance for malicious WMI bindings
+Delete malicious registry values and files.</code></pre></div></li>
+          <li><label><input type="checkbox" id="s9-step-06"><span>06</span><b>Reset network artefacts, then restore the hosts file:</b></label><div class="command-block" data-section="09 Network reset" data-tags="removal network reset dns proxy cmd"><div class="command-head"><span>CMD</span><button type="button" class="copy-button">Copy</button></div><pre><code>netsh winsock reset
+netsh int ip reset
+ipconfig /flushdns
+netsh winhttp reset proxy</code></pre></div></li>
+          <li><label><input type="checkbox" id="s9-step-07"><span>07</span><b>Clear temp locations; quarantine suspected files instead of permanent deletion when forensics may matter.</b></label></li>
+          <li><label><input type="checkbox" id="s9-step-08"><span>08</span><b>Re-enable Defender real-time protection, remove malicious exclusions, enable SmartScreen and firewall on all profiles.</b></label></li>
+          <li><label><input type="checkbox" id="s9-step-09"><span>09</span><b>Reset browser settings/extensions for all profiles.</b></label></li>
+          <li><label><input type="checkbox" id="s9-step-10"><span>10</span><b>Verify with a full Defender scan and re-check Autoruns after reboot.</b></label><div class="command-block" data-section="09 Full scan" data-tags="removal scan verification defender powershell"><div class="command-head"><span>PowerShell</span><button type="button" class="copy-button">Copy</button></div><pre><code>Start-MpScan -ScanType FullScan</code></pre></div></li>
+          <li><label><input type="checkbox" id="s9-step-11"><span>11</span><b>If credentials likely exposed (hashdump or stealer families): advise password reset from clean device and enable two-factor authentication.</b></label></li>
+          <li><label><input type="checkbox" id="s9-step-12"><span>12</span><b>Produce written report using the template at Section 12.</b></label></li>
+        </ol>
+      </section>
+
+      <section id="s10" class="handbook-section" data-section="10 When to Wipe and Reinstall">
+        <div class="phase-label">10 — DECIDE</div>
+        <h2>When to Wipe and Reinstall</h2>
+        <ul class="clean-list" data-section="10" data-tags="wipe reinstall ransomware rootkit prevention removal">
+          <li>Ransomware affecting system/user files needing decryption.</li>
+          <li>Confirmed active rootkit/bootkit.</li>
+          <li>Re-infection after full eradication attempt.</li>
+          <li>Defender engine unavailable due to tampering.</li>
+          <li>Suspicion of firmware or driver-level compromise.</li>
+        </ul>
+        <p>Back up data to clean drive, scan before returning, fresh install from Microsoft installation media USB, enable Defender and updates, reinstall apps only from trusted sources.</p>
+      </section>
+
+      <section id="s11" class="handbook-section" data-section="11 Symptom to Artefact Quick Table">
+        <div class="phase-label">11 — QUICK CHECK</div>
+        <h2>Symptom to Artefact Quick Table</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Symptom</th><th>Likely artefact</th><th>Check with</th></tr></thead>
+          <tbody>
+            <tr><td>Slow at idle, fans loud</td><td>Miner in AppData/Temp/service</td><td>Get-CimInstance Win32_Process, GPU/CPU usage by PID</td></tr>
+            <tr><td>Password suddenly changed</td><td>Info-stealer from browser profile</td><td>Browser extensions, hashdump when RAM captured</td></tr>
+            <tr><td>Ads in every browser</td><td>Proxy/hosts/DNS hijack</td><td>Hosts file, netsh winhttp show proxy, browser policies</td></tr>
+            <tr><td>All folders became .lnk on USB</td><td>Shortcut worm</td><td>attrib -h -r -s, scan autorun files</td></tr>
+            <tr><td>Webcam indicator light on</td><td>RAT</td><td>Process network connections, installed services</td></tr>
+            <tr><td>Files encrypted with bullet notes</td><td>Ransomware</td><td>vssadmin list shadows, bcdedit, encryptor identification</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section id="s12" class="handbook-section" data-section="12 Report Template and Shop Rules">
+        <div class="phase-label">12 — REPORT</div>
+        <h2>Report Template and Shop Rules</h2>
+        <div class="command-block" data-section="12 Report template" data-tags="report template text documentation"><div class="command-head"><span>TEXT</span><button type="button" class="copy-button">Copy</button></div><pre><code>Client name:
+Device:
+Date of service:
+Symptoms reported:
+Findings (path, SHA256 or behaviour description):
+Artefacts removed:
+Persistence locations cleaned:
+Verification scans done and results:
+Recommendations for prevention:
+Technician name:</code></pre></div>
+        <ul class="clean-list" data-section="12" data-tags="report shop rules evidence authorization prevention">
+          <li>Preserve evidence with disk image (FTK Imager) where legal value matters.</li>
+          <li>Never analyse suspicious files on customer PC without isolated VM.</li>
+          <li>Never test someone else's systems without authorization.</li>
+          <li>Follow this procedure for repeatability.</li>
+          <li>Record every removal with path/hash so reappearance is documented.</li>
+        </ul>
+      </section>
+    </main>
+    <script src="/handbook.js" defer></script>
+  </body>
+</html>

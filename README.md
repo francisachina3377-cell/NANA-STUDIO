@@ -49,3 +49,19 @@ The included blueprint uses Render's free instance, which may sleep after inacti
 ## Checks
 
 Run `npm run check` for JavaScript syntax checks.
+
+## Elite malware handbook
+
+The handbook is a server-gated internal page for authorized Nana Studio technicians. It is served only after a timing-safe comparison of the `ADMIN_KEY` environment variable.
+
+Generate a strong key:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Set `ADMIN_KEY` in the Render (or Railway) environment tab, then redeploy. The required URL format is:
+
+`https://nana-studio.onrender.com/admin/handbook?key=<ADMIN_KEY>`
+
+The key must be at least 32 characters. Missing or incorrect keys receive a normal 404 response. The route is `noindex` and `no-store`, and its key is never rendered into HTML or JavaScript. Never place it in a public page, repository file, README example, or bookmark title.
